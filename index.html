@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tumble</title>
+<meta name="description" content="Rock tumbling batch log">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tumble">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-logo" aria-hidden="true"></div>
+
+<header class="topbar">
+  <h1><img src="icons/logo.svg" alt=""> Tumble</h1>
+  <button id="menuBtn" class="icon-btn" aria-label="Backup" data-icon="backup"></button>
+</header>
+
+<section id="summary" class="summary"></section>
+
+<div class="toolbar">
+  <span class="search-wrap" data-icon="search"></span>
+  <input id="search" type="search" placeholder="Search ID #, name, rock, grit…" autocomplete="off">
+</div>
+
+<main id="grid" class="grid"></main>
+<p id="empty" class="empty" hidden>No batches yet.<br>Tap <b>+</b> to photograph your first batch.</p>
+<p id="noMatch" class="empty" hidden>No batches match your search.</p>
+
+<button id="addBtn" class="fab" aria-label="New batch" data-icon="plus"></button>
+
+<!-- Batch detail -->
+<dialog id="detailDlg" class="sheet"><div id="detailBody"></div></dialog>
+
+<!-- New / edit batch -->
+<dialog id="formDlg" class="sheet">
+  <form id="batchForm" novalidate>
+    <header class="dlg-head">
+      <h2 id="formTitle">New batch</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close" data-icon="close"></button>
+    </header>
+
+    <section class="img-edit" id="edit-before"></section>
+    <section class="img-edit" id="edit-after"></section>
+
+    <div class="fields">
+      <label>Batch name
+        <input name="name" placeholder="optional">
+      </label>
+      <label>Rock type
+        <select name="rockType">
+          <option>Igneous</option>
+          <option>Metamorphic</option>
+          <option>Sedimentary</option>
+          <option>Mixed / Unknown</option>
+        </select>
+      </label>
+      <label>Qty rocks
+        <input name="qty" type="number" min="0" step="1" inputmode="numeric">
+      </label>
+      <label>Grit #
+        <input name="grit" list="gritList" placeholder="e.g. 60/90" autocomplete="off">
+      </label>
+      <label class="wide">Notes
+        <textarea name="notes" rows="3" placeholder="optional"></textarea>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save batch</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Backup menu -->
+<dialog id="menuDlg" class="sheet small">
+  <header class="dlg-head">
+    <h2>Backup</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close" data-icon="close"></button>
+  </header>
+  <p class="muted" id="lastBackup"></p>
+  <div class="menu-list">
+    <button class="btn primary" id="exportBtn">Download backup (.json)</button>
+    <button class="btn" id="shareBtn" hidden>Share backup…</button>
+    <button class="btn" id="importBtn">Restore from backup…</button>
+  </div>
+  <p class="muted small-print">The backup file holds every batch, time entry and photo. Restoring adds batches from the file and overwrites any matching batch; other batches are kept.</p>
+</dialog>
+
+<!-- Full-screen photo viewer -->
+<dialog id="viewer" class="full">
+  <div class="full-head">
+    <span id="viewerLabel" class="full-label"></span>
+    <button type="button" class="icon-btn" data-close aria-label="Close" data-icon="close"></button>
+  </div>
+  <div class="viewer-stage">
+    <button class="nav prev" data-vstep="-1" aria-label="Previous" data-icon="left"></button>
+    <img id="viewerImg" alt="">
+    <button class="nav next" data-vstep="1" aria-label="Next" data-icon="right"></button>
+  </div>
+</dialog>
+
+<!-- Before / after compare -->
+<dialog id="compareDlg" class="full">
+  <div class="full-head">
+    <span class="full-label">Compare</span>
+    <label class="link-toggle"><input type="checkbox" id="matchId" checked> Match ID #</label>
+    <button type="button" class="icon-btn" data-close aria-label="Close" data-icon="close"></button>
+  </div>
+  <div class="cmp">
+    <section class="pane" data-side="before">
+      <div class="pane-label">Before <span class="pane-count"></span></div>
+      <div class="pane-img">
+        <button class="nav prev" data-cstep="-1" aria-label="Previous" data-icon="left"></button>
+        <img alt="Before">
+        <button class="nav next" data-cstep="1" aria-label="Next" data-icon="right"></button>
+      </div>
+    </section>
+    <section class="pane" data-side="after">
+      <div class="pane-label">After <span class="pane-count"></span></div>
+      <div class="pane-img">
+        <button class="nav prev" data-cstep="-1" aria-label="Previous" data-icon="left"></button>
+        <img alt="After">
+        <button class="nav next" data-cstep="1" aria-label="Next" data-icon="right"></button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<datalist id="gritList">
+  <option value="60/90"></option>
+  <option value="120/220"></option>
+  <option value="500"></option>
+  <option value="1200"></option>
+  <option value="Polish"></option>
+  <option value="Burnish"></option>
+</datalist>
+
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
